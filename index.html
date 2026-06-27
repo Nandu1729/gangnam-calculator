@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korea Procedure Cost & Recovery Estimator — Gangnam Beauty Guide</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --paper:#faf7f2;
+    --rose:#c9667a;
+    --rose-dark:#a8455c;
+    --sand:#e8ddd0;
+    --line:#d9cdbe;
+    --muted:#6b6258;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px 80px;}
+  header{margin-bottom:36px;}
+  .tag{
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--rose-dark);font-weight:700;margin-bottom:8px;
+  }
+  h1{
+    font-size:30px;margin:0 0 10px;font-weight:700;letter-spacing:-0.5px;
+  }
+  .sub{color:var(--muted);font-size:15px;max-width:520px;}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:28px;
+    margin-bottom:24px;
+  }
+  label{
+    display:block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:8px;
+  }
+  select, input[type=range]{
+    width:100%;
+    font-size:15px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:inherit;
+  }
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+  .row > div{flex:1;min-width:220px;}
+
+  .results{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin-top:8px;
+  }
+  .tier{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;
+    text-align:center;
+    background:var(--paper);
+    transition:transform .15s ease;
+  }
+  .tier.active{
+    border-color:var(--rose);
+    background:#fff;
+    box-shadow:0 4px 14px rgba(201,102,122,.18);
+    transform:translateY(-2px);
+  }
+  .tier h3{
+    margin:0 0 6px;font-size:13px;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--muted);
+  }
+  .tier .price{
+    font-size:20px;font-weight:700;color:var(--ink);
+  }
+  .tier .usd{
+    font-size:12.5px;color:var(--muted);margin-top:2px;
+  }
+
+  .meta{
+    display:flex;justify-content:space-between;
+    margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);
+    font-size:14px;
+  }
+  .meta div b{display:block;font-size:18px;margin-top:2px;}
+
+  .disclaimer{
+    font-size:12px;color:var(--muted);margin-top:28px;
+    border-left:3px solid var(--sand);padding-left:12px;
+  }
+  footer{margin-top:36px;font-size:12.5px;color:var(--muted);}
+  footer a{color:var(--rose-dark);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">Gangnam Beauty Guide · Tool</div>
+    <h1>Korea Procedure Cost &amp; Recovery Estimator</h1>
+    <p class="sub">Compare typical pricing tiers and downtime for popular Gangnam procedures — built for English-speaking medical-tourism buyers who can't read Korean clinic sites.</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="procedure">Procedure</label>
+        <select id="procedure"></select>
+      </div>
+      <div>
+        <label for="currency">Show price in</label>
+        <select id="currency">
+          <option value="USD">USD ($)</option>
+          <option value="AUD">AUD (A$)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <div class="meta">
+      <div>Typical recovery<b id="recovery">—</b></div>
+      <div>Repeat visits needed<b id="visits">—</b></div>
+      <div>Most-booked tier<b id="popular">—</b></div>
+    </div>
+
+    <p class="disclaimer">Estimates are directional, based on publicly reported Gangnam clinic pricing patterns as of 2025–26. Always confirm exact quotes directly with the clinic — prices vary by surgeon seniority, technique, and add-ons.</p>
+  </div>
+
+  <footer>
+    Prototype for <b>aitrainingplan.app</b> evaluation · built with AI assistance, curated and structured by hand for the actual buyer journey. <br>
+    Data model is illustrative — production version would pull live clinic-submitted pricing via the Gangnam Beauty Guide review pipeline.
+  </footer>
+</div>
+
+<script>
+const FX = { USD: 1, AUD: 1.52, EUR: 0.92 };
+const SYM = { USD: "$", AUD: "A$", EUR: "€" };
+
+// KRW base prices (illustrative, based on publicly known Gangnam pricing bands)
+const DATA = {
+  "Double Eyelid Surgery": {
+    budget: 1200000, mid: 2500000, premium: 4500000,
+    recovery: "5–7 days swelling, 2 weeks social downtime",
+    visits: "1 follow-up at ~1 week",
+    popular: "Mid-tier"
+  },
+  "Rhinoplasty (Nose Job)": {
+    budget: 3500000, mid: 6000000, premium: 11000000,
+    recovery: "1 week splint, 3–4 weeks full swelling down",
+    visits: "2 follow-ups (splint removal + check)",
+    popular: "Mid-tier"
+  },
+  "Jaw / V-Line Surgery": {
+    budget: 8000000, mid: 12000000, premium: 20000000,
+    recovery: "2–3 weeks heavy swelling, 2–3 months final result",
+    visits: "3+ follow-ups, longer aftercare plan",
+    popular: "Premium"
+  },
+  "Skin Botox/Filler (per session)": {
+    budget: 150000, mid: 350000, premium: 700000,
+    recovery: "0–2 days, minimal downtime",
+    visits: "Touch-up at 2 weeks (optional)",
+    popular: "Budget"
+  },
+  "Laser Skin Resurfacing (per session)": {
+    budget: 100000, mid: 250000, premium: 500000,
+    recovery: "2–4 days redness",
+    visits: "3–5 session package typical",
+    popular: "Mid-tier"
+  }
+};
+
+const procSel = document.getElementById("procedure");
+const currSel = document.getElementById("currency");
+const resultsEl = document.getElementById("results");
+const recoveryEl = document.getElementById("recovery");
+const visitsEl = document.getElementById("visits");
+const popularEl = document.getElementById("popular");
+
+Object.keys(DATA).forEach(name => {
+  const opt = document.createElement("option");
+  opt.value = name;
+  opt.textContent = name;
+  procSel.appendChild(opt);
+});
+
+function krwToCurrency(krw, currency) {
+  const usd = krw / 1350; // approx KRW->USD
+  return usd * FX[currency];
+}
+
+function fmt(amount, currency) {
+  return SYM[currency] + Math.round(amount).toLocaleString();
+}
+
+function render() {
+  const proc = DATA[procSel.value];
+  const currency = currSel.value;
+  const tiers = [
+    { key: "budget", label: "Budget", krw: proc.budget },
+    { key: "mid", label: "Mid-tier", krw: proc.mid },
+    { key: "premium", label: "Premium", krw: proc.premium },
+  ];
+
+  resultsEl.innerHTML = tiers.map(t => `
+    <div class="tier ${proc.popular.toLowerCase().includes(t.label.toLowerCase()) ? 'active' : ''}">
+      <h3>${t.label}</h3>
+      <div class="price">${(t.krw/1000000).toFixed(1)}M ₩</div>
+      <div class="usd">${fmt(krwToCurrency(t.krw, currency), currency)}</div>
+    </div>
+  `).join("");
+
+  recoveryEl.textContent = proc.recovery;
+  visitsEl.textContent = proc.visits;
+  popularEl.textContent = proc.popular;
+}
+
+procSel.addEventListener("change", render);
+currSel.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
